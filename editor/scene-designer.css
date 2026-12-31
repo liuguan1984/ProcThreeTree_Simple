@@ -1,0 +1,226 @@
+.scenePanel { display: none }
+body.sceneDesigner {
+  --selected: var(--soft);
+  --rail: var(--base);
+  --field: var(--control);
+  accent-color: var(--accent);
+}
+body.sceneDesigner main {
+  --pad: 12px;
+  color: var(--label);
+  background: var(--line);
+  font-size: 12px;
+  --hierarchy: var(--hierarchy-size, clamp(190px, 17vw, 290px));
+  --inspector: var(--inspector-size, clamp(258px, 21vw, 346px));
+  --project: var(--project-size, clamp(165px, 26vh, 360px));
+  grid-template: minmax(0, 1fr) min(var(--project), 52%) / min(var(--hierarchy), 30%) minmax(0, 1fr) min(var(--inspector), 34%);
+  gap: 2px;
+}
+body.sceneDesigner main #stage { grid-area: 1 / 2; min-width: 0; background: var(--rail) }
+body.sceneDesigner main #viewport { inset: 32px 0 0; height: auto }
+body.sceneDesigner #viewport canvas { cursor: default }
+body.sceneDesigner :is(#library, #inspector, .reopen, #stage > .top, #tools, #gizmo, #viewMenu) { display: none }
+body.sceneDesigner #workspaceMenu > :not(#openSettings, .tutorialLink) { display: none }
+body.sceneDesigner .scenePanel button:not(:where(.tree, .assetHead button)) {
+  border-radius: 3px; min-height: 25px; font-size: 12px; padding: 0 7px; gap: 6px; font-weight: 460;
+}
+body.sceneDesigner .scenePanel {
+  display: flex; background: var(--base); position: relative; min-width: 0; min-height: 0; user-select: none;
+}
+body.sceneDesigner .scenePanel [hidden] { display: none }
+body.sceneDesigner .scenePanel svg { width: 15px; height: 15px }
+body.sceneDesigner .scenePanel button[aria-pressed=true]:not(:where(.tree, .assetHead button)) { background: var(--selected); color: var(--accent) }
+body.sceneDesigner .scenePanel :focus-visible { outline: 1px solid var(--accent); outline-offset: -1px }
+#sceneHierarchy, #sceneAssets, #sceneInspector { flex-direction: column; z-index: 3 }
+#sceneHierarchy { grid-area: 1 / 1 }
+#sceneAssets { grid-area: 2 / 1 / 3 / 3 }
+#sceneInspector { grid-area: 1 / 3 / 3 / 4 }
+body.sceneDesigner main:is(.hide-left,.maximized) { --hierarchy: 0px }
+body.sceneDesigner main:is(.hide-right,.maximized) { --inspector: 0px }
+body.sceneDesigner main:is(.hide-bottom,.maximized) { --project: 0px }
+body.sceneDesigner main:is(.hide-left,.maximized) #sceneHierarchy,
+body.sceneDesigner main:is(.hide-right,.maximized) #sceneInspector,
+body.sceneDesigner main:is(.hide-bottom,.maximized) #sceneAssets { display: none }
+.split { position: absolute; inset: 0 -4px 0 auto; width: 6px; cursor: ew-resize; touch-action: none; z-index: 6 }
+.split[data-resize=right] { inset: 0 auto 0 -4px }
+.split[data-resize=bottom] { inset: -4px 0 auto; width: auto; height: 6px; cursor: ns-resize }
+.split:hover,.split:active { background: var(--outline) }
+.dockTitle, .sceneRoot, .dockSearch, .dockActions, #sceneObject, #sceneBar strong { display: flex; align-items: center; gap: 7px }
+.dockTitle { flex: none; height: 32px; background: var(--rail); border-bottom: 1px solid var(--line); padding-right: 4px }
+.dockTitle h2, #sceneBar strong { height: 100%; background: var(--base); padding: 0 12px; font-size: 12px; font-weight: 550; letter-spacing: 0; color: var(--ink); border-top: 2px solid var(--edge) }
+.dockTitle span { flex: 1; color: var(--muted); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.dockTitle button:last-child { margin-left: auto }
+.dockSearch { background: var(--field); color: var(--muted); margin: 7px; height: 24px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--line); flex-shrink: 0 }
+.dockSearch:focus-within { border-color: var(--accent) }
+.dockSearch input { width: 100%; color: var(--ink); outline: 0 }
+.dockSearch input::placeholder { color: var(--muted) }
+#sceneAssets .dockSearch { width: min(33%, 300px); margin: 0 }
+.sceneRoot { background: var(--well); padding: 4px; font-weight: 600; flex-shrink: 0 }
+body.sceneDesigner #sceneRoot { flex: 1; min-width: 0; justify-content: start }
+#sceneTitle, #sceneName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#sceneRoot svg { flex-shrink: 0; color: var(--accent) }
+#sceneInspector [hidden] { display: none !important }
+#sceneEntities,.dockScroll,#sceneFolders,#scenePrefabs { min-height: 0; overflow: auto; overscroll-behavior: contain }
+#sceneEntities { padding-bottom: 10px }
+.scenePanel summary { padding: 0 9px; height: 25px; gap: 6px; font-size: 12px; font-weight: 490; letter-spacing: normal; background: none; margin: 0; border: none }
+.scenePanel summary::after { display: none }
+.scenePanel summary svg:last-child { margin-left: 0; transform: none }
+.scenePanel input[type=range] { background: linear-gradient(var(--edge),var(--edge)) center / 100% 3px no-repeat }
+.scenePanel summary::before { content: ''; border: 4px solid transparent; border-left: 6px solid var(--muted); transform-origin: 3px 50% }
+.scenePanel details[open] > summary::before { transform: rotate(90deg) }
+.scenePanel details { border: none; margin: 0; padding: 0 }
+.scenePanel summary:hover, .sceneEntity:hover { background: var(--well) }
+#sceneEntities summary { padding-left: 19px }
+#sceneEntities summary svg, #sceneGround svg { color: var(--accent) }
+.sceneEntity { display: flex; align-items: center }
+.sceneEntity svg { color: var(--accent) }
+.sceneEntity:has([aria-pressed=true]) { background: var(--selected) }
+body.sceneDesigner :is(#sceneEntities,#sceneFolders) button, body.sceneDesigner #sceneGround { border-radius: 0; justify-content: start; min-height: 23px }
+body.sceneDesigner #sceneGround { padding-left: 35px; flex-shrink: 0 }
+body.sceneDesigner .sceneEntity button:first-child { flex: 1; padding-left: 45px; overflow: hidden }
+.sceneEntity .hiddenObject { opacity: .5 }
+.sceneEmpty { margin: 12px; color: var(--muted); line-height: 1.6 }
+#sceneBrowser { flex: 1; min-height: 0; display: grid; grid-template-columns: min(var(--hierarchy-size, clamp(190px, 17vw, 290px)), 30%) 1fr }
+#sceneFolders { padding: 6px 0; border-right: 2px solid var(--line) }
+#sceneFolders button { width: 100% }
+#sceneFolders button[data-folder="Asset Library"] { margin-top: 5px; border-top: 1px solid var(--line); font-weight: 600 }
+#sceneFolderPicker { display:none; min-width:0; background:var(--control); color:var(--ink) }
+#sceneAssets.fileOver { outline:2px dashed var(--accent); outline-offset:-3px }
+#scenePrefabs .sceneEmpty { grid-column: 1 / -1 }
+body.sceneDesigner #scenePrefabs .staticModel { display:block; width:100%; height:calc(var(--tile,92px) - 16px); color:var(--accent); padding:12%; margin-bottom:5px }
+@media (max-width: 900px) {
+  #sceneAssets .dockTitle h2, #scenePath, #sceneZoom { display:none }
+  #sceneAssets .dockTitle { padding-left:5px; gap:3px }
+  #sceneAssets .dockSearch { flex:1; min-width:48px }
+  #sceneAssets .dockTitle button span { display:none }
+}
+#sceneFolders svg { color: var(--accent); fill: var(--soft) }
+#sceneZoom { width: 78px }
+#sceneResults { container: library / inline-size; display:flex; flex-direction:column; min-height:0; min-width:0; --pad:8px }
+#scenePrefabs:not(.details) { padding-block:6px }
+#scenePrefabs button { cursor: grab }
+#scenePrefabs:not(.compact,.details) { gap:5px; grid-template-columns:repeat(auto-fill,minmax(min(var(--tile,92px),100%),1fr)) }
+#scenePrefabs:not(.compact,.details) .tree { height:calc(var(--tile,92px) + 25px); font-size:11px; padding:4px 0 6px }
+#scenePrefabs:not(.compact,.details) .tree span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
+#scenePrefabs.projectFiles button { display:block; height:calc(var(--tile,92px) + 15px); overflow:hidden; text-overflow:ellipsis; font-size:11px; background:var(--control); padding:4px; border:1px solid var(--line) }
+#scenePrefabs.projectFiles button:hover { background: var(--well); border-color: var(--edge) }
+body.sceneDesigner #scenePrefabs.projectFiles button[aria-pressed=true] { background: var(--selected); border-color: var(--accent) }
+#scenePrefabs.projectFiles img { width: 100%; height: calc(var(--tile,92px) - 16px); display: block; object-fit: contain; pointer-events: none; margin: 0 0 5px; border-radius: 2px; background: radial-gradient(ellipse at bottom,var(--base),var(--well)) }
+#sceneLibraryViews { display:flex; background:var(--well); border-radius:4px }
+#sceneAssets .dockTitle button span { color:inherit }
+#sceneAssets .dockTitle button { flex-shrink:0 }
+#sceneAssets .dockSearch { max-width:26%; flex-shrink:1; min-width:42px }
+#sceneAssets .dockSearch input { min-width:0 }
+#sceneAssets #sceneFilterToggle.filtered, #sceneAssets:has(#sceneFilters:popover-open) #sceneFilterToggle, #sceneAssets #sceneFavourites.selected { color:var(--accent); background:var(--soft) }
+#sceneFilters { position:fixed; inset:auto; margin:0; width:min(330px,calc(100vw - 12px)); background:var(--float); border:1px solid var(--line); border-radius:10px; color:var(--ink); box-shadow:0 8px 28px #0003; padding:12px; font-size:12px; overflow:auto; overscroll-behavior:contain }
+#sceneFilters:popover-open { display:grid; gap:9px }
+#sceneFilters > div:first-child, #sceneFilters label { display:flex; align-items:center; justify-content:space-between }
+#sceneFilters select { width:72%; height:28px; text-overflow:ellipsis; padding-inline:6px; background:var(--field); border:1px solid var(--line); border-radius:4px; color:var(--ink) }
+#sceneTags { margin:0; padding:0 }
+#sceneTags .clearFilters { margin-left:auto }
+@media (max-width:1100px) {
+  #sceneAssets .dockTitle button span, #sceneAssets .dockTitle h2 { display:none }
+}
+@media (max-width:470px) {
+  #sceneAssets .dockTitle button { padding-inline:3px }
+  #sceneFolderPicker { width:23% }
+  #sceneAssets .dockSearch { padding-inline:2px; gap:2px }
+  #sceneAssets .dockSearch svg { display:none }
+}
+#sceneObject { font-size: 13px; min-height: 50px; padding: 10px 12px; color: var(--ink) }
+#sceneObject svg { color: var(--accent); width: 20px; height: 20px }
+#sceneInspector details { border-bottom: 1px solid var(--line); padding-bottom: 6px }
+#sceneInspector details:not([open]) { padding: 0 }
+#sceneInspector summary { font-weight: 580; background: var(--well); height: 28px }
+#sceneInspector label,.sceneField { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin: 6px 11px; font-size: 11.5px }
+#sceneInspector :is(input:not([type=checkbox],[type=range]),select) { background: var(--field); border: 1px solid var(--line); border-radius: 3px; padding: 2px 4px; height: 22px }
+#sceneInspector label :is(input:not([type=checkbox]),select) { width: 54% }
+#sceneInspector input[type=number] { appearance: textfield }
+#sceneInspector input::-webkit-inner-spin-button { display: none }
+.brushTools { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; margin:9px }
+.brushTools button, #planting .dockActions button { background:var(--well) }
+#brushWeights { max-height:120px; overflow:auto; background:var(--rail) }
+#sceneInspector #brushWeights input { width:52px; flex:none }
+.sceneField > span { width: 54px }
+.sceneField input { flex: 1; width: 0 }
+.sceneField b { font-size: 10px; font-weight: 600; color: color-mix(in srgb, var(--ink), #df4343) }
+.sceneField b:nth-of-type(2) { color: color-mix(in srgb, var(--ink), #299547) }
+.sceneField b:nth-of-type(3) { color: color-mix(in srgb, var(--ink), #326ece) }
+.dockActions { margin: 8px 10px; gap: 3px; flex-wrap: wrap }
+.dockActions button { background: var(--well); flex: 1 }
+body.sceneDesigner #sceneBar { height: 32px; background: var(--rail); align-items: center; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 4px }
+#sceneBar strong { border-top-color: var(--accent); margin-right: 5px }
+#sceneBar #sceneAll { margin-right: auto }
+#sceneActions, #sceneActions > div { display:flex; align-items:center; gap:2px }
+#sceneActions { margin-right:auto }
+#addObject { margin-left:auto }
+#objectMenu:popover-open { display:grid; position:fixed; inset:auto; margin:0; min-width:190px; background:var(--base); color:var(--ink); padding:5px; border:1px solid var(--line); box-shadow:0 5px 18px #0003; border-radius:5px }
+#objectMenu button { justify-content:start }
+#objectMenu button:hover { color:var(--accent); background:var(--soft) }
+body.sceneDesigner #sceneBar { overflow-x:auto; scrollbar-width:thin }
+body.sceneDesigner #sceneBar > *, #sceneActions button { flex-shrink:0; white-space:nowrap }
+body.sceneDesigner.scenePlaying :is(#sceneTools,#sceneCompass,#sceneHint) { display:none }
+body.scenePlaying #sceneBar { box-shadow:inset 0 -2px var(--accent) }
+body.scenePlaying .scenePanel[inert] { opacity:.65 }
+@media(max-width:1240px) {
+  body.sceneDesigner #sceneBar strong, body.sceneDesigner #sceneSpace span {display:none}
+  body.sceneDesigner #sceneBar button {padding:0 4px}
+}
+body.sceneDesigner #sceneTools, body.sceneDesigner #sceneHint { position: absolute; z-index: 5; left: 12px; background: var(--float); border: 1px solid var(--line); box-shadow: 0 1px 4px #0003; border-radius: 6px }
+body.sceneDesigner #sceneTools { top: 45px; flex-direction: column; padding: 2px; gap: 2px }
+body.sceneDesigner #sceneTools button { width: 30px; height: 30px; padding: 0 }
+body.sceneDesigner #sceneTools svg { width: 17px; height: 17px }
+#sceneHint { bottom: 10px; margin: 0; font-size: 11px; padding: 4px 8px; pointer-events: none; max-width: calc(100% - 24px) }
+body.sceneDesigner #sceneCompass { position: absolute; top: 42px; right: 12px; width: 74px; aspect-ratio: 1; background: none; pointer-events: none; isolation: isolate }
+body.sceneDesigner #sceneCompass :is(span,svg) { width: 100%; height: 100% }
+body.sceneDesigner #sceneCompass button { position: absolute; transform: translate(-50%, -50%); pointer-events: auto }
+body.sceneDesigner #sceneCompass button:not(:last-child) { width: 24px; height: 24px; min-height: 0; border-radius: 50%; color: transparent; background: none; box-shadow: none; border: none }
+body.sceneDesigner #sceneCompass button:not(:last-child):hover { outline: 1px solid var(--ink) }
+body.sceneDesigner #sceneCompass button:last-child { left: 50%; top: calc(100% + 16px); background: var(--float); color: var(--ink); box-shadow: 0 1px 3px #0003 }
+#sceneMarquee { position: absolute; z-index: 5; pointer-events: none; border: 1px solid var(--accent); background: color-mix(in srgb,var(--accent) 18%,transparent) }
+#sceneRecipeBar:not([hidden]) { position: absolute; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; z-index: 12; bottom: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); background: var(--base); border: 1px solid var(--line); border-radius: 6px; padding: 10px }
+@media (max-width: 940px) {
+  body.sceneDesigner #sceneInspector { position: absolute; right: 0; height: 100%; width: min(300px, 88vw); box-shadow: -3px 0 10px #0003 }
+  body.sceneDesigner main { --inspector: 0px !important }
+  body.sceneDesigner .split[data-resize=right] { display:none }
+}
+@media (max-width: 680px) {
+  body.sceneDesigner main { --hierarchy: 0px !important }
+  body.sceneDesigner #sceneHierarchy { position: absolute; width: 220px; top: 0; bottom: 0; box-shadow: 3px 0 10px #0003 }
+  body.sceneDesigner #sceneBar strong, body.sceneDesigner #sceneBar span, body.sceneDesigner #sceneZoom, body.sceneDesigner .split, body.sceneDesigner #sceneFolders { display: none }
+  #sceneBrowser { grid-template-columns: 1fr }
+  #sceneFolderPicker { display:block; max-width:30%; height:24px; font-size:11px }
+}
+
+/* Brushes live in the viewport, next to the ground they change. */
+#sceneTools hr { width: 22px; margin: 3px auto; border: 0; border-top: 1px solid var(--line) }
+body.sceneDesigner #brushPanel {
+  position: absolute; z-index: 6; left: 56px; top: 45px; width: 236px; max-height: calc(100% - 92px); flex-direction: column; gap: 10px;
+  padding: 10px 12px 12px; overflow: auto; background: var(--float); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 28px #0003;
+}
+body.sceneDesigner #brushPanel[hidden], body.sceneDesigner.scenePlaying #brushPanel { display: none }
+.brushHead { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ink) }
+body.sceneDesigner .brushHead button { width: 24px; min-height: 24px; padding: 0; color: var(--muted) }
+body.sceneDesigner #brushPanel .brushTools { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0; padding: 0 }
+body.sceneDesigner #brushPanel [data-section=hanging] .brushTools { grid-template-columns: repeat(3, 1fr) }
+body.sceneDesigner #brushPanel [data-section=hanging] .brushTools button { justify-content: center; padding: 0 4px }
+body.sceneDesigner #brushPanel :is(.brushTools button, #layerSwatches button, .brushMain) {
+  min-height: 32px; justify-content: start; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--control); color: var(--ink);
+}
+body.sceneDesigner #brushPanel :is(.brushTools, #layerSwatches) button:hover { border-color: var(--accent) }
+body.sceneDesigner #brushPanel :is(.brushTools, #layerSwatches) button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--base) }
+body.sceneDesigner #brushPanel .brushMain { width: 100%; justify-content: center; margin: 6px 0 }
+#layerSwatches { display: grid; gap: 5px }
+#layerSwatches button::before { content: ''; width: 18px; height: 18px; border-radius: 5px; background: var(--soil); box-shadow: inset 0 0 0 1px #0003 }
+#brushPanel [data-section]:not([hidden]), #brushCommon:not([hidden]), #grassTools:not([hidden]), #brushEditor:not([hidden]) { display: grid; gap: 9px }
+#brushPanel label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 8px; margin: 0; font-size: 12px; color: var(--label) }
+#brushPanel label[hidden] { display: none }
+#brushPanel label input[type=range] { grid-area: 2 / 1 / 3 / 3; width: 100%; height: 18px }
+#brushPanel label output { grid-area: 1 / 2; color: var(--muted); font-variant-numeric: tabular-nums }
+#brushPanel label select { width: 150px !important }
+#brushPanel label :is(input[type=number], input:not([type]), select) { width: 92px; height: 26px; padding: 2px 7px; background: var(--field); border: 1px solid var(--line); border-radius: 6px }
+#brushPanel :is(#brushFields, #brushMore, #brushWeights) { display: grid; gap: 7px }
+#brushPanel details > :not(summary) { margin-top: 7px }
+#brushPanel summary { padding: 0 }
+#brushPanel .sceneEmpty { margin: 0; font-size: 11.5px; line-height: 1.45 }
+@media (max-width: 900px) { body.sceneDesigner #brushPanel { width: 200px } }

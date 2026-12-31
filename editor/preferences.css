@@ -1,0 +1,129 @@
+#preferences {
+  --pad: 16px;
+  width: 500px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 18px 64px #020a1830;
+}
+#preferencesForm {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - 26px);
+  font-size: 13px;
+}
+.preferencesHead,
+.preferencesActions,
+.languageSetting,
+.cutoutSetting,
+.languageSetting label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.preferencesHead {
+  padding: 5px 8px 5px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.preferencesHead h2 {
+  font-size: 14px;
+  letter-spacing: -0.2px;
+}
+.preferencesHead h2 svg,
+.languageSetting svg,
+#forest svg:first-child {
+  color: var(--accent);
+}
+#cancelPreferences {
+  width: 34px;
+  padding: 0;
+  color: var(--muted);
+}
+.preferencesBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.languageSetting,
+.cutoutSetting {
+  padding: 12px var(--pad);
+  font-weight: 550;
+  color: var(--label);
+}
+.languageSetting .choiceFace {
+  width: 54%;
+}
+.preferencesBody .inspectorHeading:not(:first-child) {
+  border-top: 1px solid var(--line);
+}
+.preferencesBody p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0 var(--pad) 14px;
+}
+.opacitySettings {
+  padding: 8px var(--pad);
+}
+.opacitySettings .row {
+  display: grid;
+  grid-template-columns: 27% 43px 1fr 60px;
+  min-height: 37px;
+}
+.opacitySettings .row > div,
+.opacitySettings input[type='range'] {
+  grid-area: auto;
+}
+.opacitySettings output {
+  font: 600 10.5px monospace;
+  color: var(--accent);
+  background: var(--soft);
+  padding: 3px 0;
+  text-align: center;
+  border-radius: 4px;
+}
+.cutoutSetting {
+  cursor: pointer;
+  padding-bottom: 8px;
+}
+#forceCutout {
+  appearance: none;
+  flex-shrink: 0;
+  margin: 0;
+  cursor: pointer;
+}
+#preferences #forest {
+  width: calc(100% - 2 * var(--pad));
+  margin: 0 var(--pad) 12px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+#forest svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.preferencesActions {
+  padding: 10px var(--pad);
+  border-top: 1px solid var(--line);
+}
+.preferencesActions button {
+  font-size: 12px;
+  white-space: normal;
+  padding: 6px 10px;
+  height: auto;
+  margin: 0;
+}
+@media (max-width: 440px) {
+  #preferences {
+    --pad: 12px;
+  }
+  .preferencesActions button {
+    flex: 1;
+    padding-inline: 5px;
+    min-height: 40px;
+    overflow-wrap: anywhere;
+  }
+  .preferencesActions svg {
+    display: none;
+  }
+}

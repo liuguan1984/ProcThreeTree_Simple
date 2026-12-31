@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TreeGen Studio · Procedural tree generator and scene editor</title>
+    <meta
+      name="description"
+      content="Free browser editor for procedural trees, plants and scenes. Draw branches, paint terrain and export to Unity, Unreal, Godot, Blender, Three.js or GLB."
+    />
+    <link rel="canonical" href="https://samg-coder.github.io/ProcThreeTree/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="TreeGen Studio · Procedural trees and scenes in your browser" />
+    <meta property="og:description" content="Make trees, plants and whole scenes, then export them to Unity, Unreal Engine, Godot, Blender or Three.js." />
+    <meta property="og:url" content="https://samg-coder.github.io/ProcThreeTree/" />
+    <meta property="og:image" content="https://samg-coder.github.io/ProcThreeTree/docs/images/social.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../docs/treegen.svg?inline" />
+  </head>
+  <body>
+    <header>
+      <a id="home" class="brand" href="./" aria-label="TreeGen Studio home" aria-describedby="studioVersion" title="TreeGen Studio home">
+        <svg viewBox="0 0 36 38" fill="none" aria-hidden="true">
+          <path fill="#0b644e" d="M17 1 2 25l15-7Z" />
+          <path fill="#349776" d="M19 1v17l15 7Z" />
+          <path fill="#0a503f" d="m17 20-16 8 16 6Z" />
+          <path fill="#1d8063" d="m19 20 16 8-16 6Z" /></svg
+        ><strong translate="no"><small id="studioVersion">vTREEGEN_VERSION_TOKEN</small>TreeGen<span>Studio</span></strong>
+      </a>
+      <div class="history">
+        <button id="undo" title="Undo (Ctrl Z)">@Undo2</button
+        ><button id="redo" title="Redo (Ctrl Shift Z)">@Redo2</button>
+      </div>
+      <div class="workspace">
+        <button id="workspaceButton" aria-label="Workspace layout" aria-expanded="false" aria-controls="workspaceMenu" title="Workspace layout">@PanelsTopLeft <span>Workspace</span> @ChevronDown</button>
+        <div class="popover" id="workspaceMenu" hidden>
+          <button id="toggleLibrary">@PanelLeft Asset library @Check</button>
+          <button id="toggleInspector">@PanelRight Inspector @Check</button>
+          <button id="openSettings" aria-haspopup="dialog">@Settings Settings</button>
+          <hr />
+          <button id="drawWorkspace">@PencilLine Draw branches</button>
+          <button id="shaderWorkspace" aria-haspopup="dialog">@GitFork Shader graph</button>
+          <button id="openTools" aria-haspopup="dialog">@Waypoints WebMCP tools</button>
+          <button id="grassTiles" aria-haspopup="dialog">@Leaf Grass tiles &amp; ground</button>
+          <button id="compareMeshes">@ArrowLeftRight Compare assets</button>
+          <button id="compareLayout">@TableProperties Compare statistics</button>
+          <button id="swapLayout">@ArrowLeftRight Swap sides</button>
+          <button id="focusLayout">@Maximize Focus viewport <em>H</em></button>
+          <button id="resetLayout">@RotateCcw Reset layout</button>
+          <a class="tutorialLink" href="https://samg-coder.github.io/ProcThreeTree/docs/" target="_blank" rel="noopener">Docs &amp; tutorials <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="segment" id="mode" role="group" aria-label="Workspace">
+        <button id="mesh" aria-pressed="true">@Box Mesh</button>
+        <button id="sceneDesigner" aria-pressed="false">@Trees Scene Designer</button>
+      </div>
+      <div class="actions">
+        <button id="settingsShortcut" aria-label="Settings" title="Settings" aria-haspopup="dialog">@Settings</button>
+        <button id="theme" aria-label="Editor theme" aria-expanded="false" aria-controls="themePicker" popovertarget="themePicker">@Palette</button>
+        <a
+          id="github"
+          href="https://github.com/SamG-Coder/ProcThreeTree"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open ProcThreeTree on GitHub in a new tab"
+          title="View source on GitHub"
+        >
+          <!-- GitHub mark from Simple Icons, CC0 -->
+          <svg
+            fill="currentColor"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+            /></svg
+          ><span>GitHub</span>
+        </a>
+        <input id="file" type="file" hidden accept=".json" /><button id="open" title="Open recipe">
+          @FolderOpen <span>Open</span></button
+        ><button id="save" title="Save recipe">@Save <span>Save</span></button
+        ><button id="export" class="primary" aria-expanded="false" aria-controls="exportMenu">@Download Export @ChevronDown</button>
+      </div>
+      <div id="exportMenu" class="popover" role="group" aria-label="Export options" hidden>
+        <div id="sceneDownloads">
+          <h3>Scene export target</h3>
+        </div>
+        <label id="bakeEffectsRow" class="assetOnly" title="Applies to GLB, glTF, FBX, USDZ, OBJ ZIP, LOD meshes and PBR textures" hidden><input id="bakeEffects" type="checkbox" />@Sparkles Include current effects in textures</label>
+        <div class="exportColumns">
+          <div class="assetOnly">
+            <h3>3D models</h3>
+            <button id="glb">@Box 3D model · Binary <em>GLB</em></button>
+            <button id="gltf">@Box 3D model · JSON <em>glTF</em></button>
+            <button id="fbx">@Box Autodesk FBX <em>.fbx</em></button>
+            <button id="objFile" title="Single OBJ file without textures">@Box Wavefront mesh <em>.obj</em></button>
+            <button id="obj" title="OBJ, MTL, textures and leaf mask">@Box Model + materials <em>OBJ ZIP</em></button>
+            <h3>Rigging &amp; LODs</h3>
+            <button id="rig" aria-haspopup="dialog">@Waypoints Skeletal mesh <em>GLB / glTF / FBX</em></button>
+            <button id="bundle">@Layers2 LOD bundle <em>ZIP</em></button>
+          </div>
+          <div>
+            <div class="assetOnly">
+              <h3>Game engines</h3>
+              <button id="engine" title="Mesh LODs, materials, wind and collision for Unity, Unreal and Godot">@Boxes Engine plugins <em>.treegen</em></button>
+              <button id="nanite" title="Full mesh with wind and collision. Import in Unreal with the TreeGen plugin to build a Nanite Static Mesh.">@Layers2 Unreal Nanite <em>.treegen</em></button>
+              <button id="roblox" aria-haspopup="dialog">@Boxes Roblox Studio <em>GLB / RBXMX</em></button>
+              <button id="shaderWind">@Wind Shader wind <em>GLB + JS</em></button>
+              <h3>Textures &amp; images</h3>
+              <button id="maps" title="Choose their orientation in Settings">@Images PBR textures <em>ZIP</em></button>
+              <button id="atlas">@Layers2 Impostor atlas <em>ZIP</em></button>
+              <button id="sprites" aria-haspopup="dialog">@LayoutGrid Sprite &amp; sheet <em>PNG / ZIP</em></button>
+            </div>
+            <button id="forestGLB">@Box Forest scene <em>GLB</em></button>
+            <button id="forestBuffers">@Boxes Forest meshlets <em>ZIP</em></button>
+            <button id="snap">@Camera Viewport <em>PNG</em></button>
+          </div>
+        </div>
+        <label id="colourTexturesRow" class="assetOnly" title="For programs that ignore vertex colours, such as Lumion. Applies to GLB, glTF, LOD meshes and PBR textures. FBX, USDZ and OBJ ZIP always do this."><input id="colourTextures" type="checkbox" />@Palette Plant colours in textures</label>
+        <details id="exportMisc" class="assetOnly">
+          <summary>@Boxes Misc @ChevronDown</summary>
+          <div class="exportColumns">
+            <button id="shaderGraph" title="Editable graph and GLSL source" disabled>@GitFork Shader graph <em>ZIP</em></button>
+            <button id="leafTransforms" title="Tree-local leaf transforms and IDs across mesh LODs">@Leaf Leaf transforms <em>JSON</em></button>
+            <button id="ptt">@TreePalm BlenderCLI <em>.ptt</em></button>
+            <button id="usdz">@Box USD package <em>.usdz</em></button>
+            <button id="ply">@Box Vertex colours <em>.ply</em></button>
+            <button id="stl">@Box Triangle mesh <em>.stl</em></button>
+          </div>
+        </details>
+        <div class="exportLinks">
+          <button id="exportSettings" class="assetOnly" aria-haspopup="dialog">@Settings Settings</button>
+          <a class="tutorialLink" href="https://samg-coder.github.io/ProcThreeTree/docs/engines/install.html" target="_blank" rel="noopener">Engine plugins &amp; tutorials <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </header>
+    <div id="themePicker" popover="auto" role="group" aria-labelledby="themeTitle">
+      <div class="themeHead">
+        <strong id="themeTitle">Editor theme</strong>
+        <small>Hover to preview · Click to keep</small>
+        <button popovertarget="themePicker" popovertargetaction="hide" aria-label="Close themes">@X</button>
+      </div>
+      <div id="themeFilters" class="segment" role="group" aria-label="Show themes">
+        <button type="button" data-filter="all">All</button>
+        <button type="button" data-filter="light">@Sun Light</button>
+        <button type="button" data-filter="dark">@Moon Dark</button>
+        <button type="button" data-filter="season">@Snowflake Seasonal</button>
+      </div>
+      <button data-choice="system">@Monitor Follow system <small id="systemTheme"></small>@Check</button>
+      <div id="themeGrid"></div>
+      <div id="festiveRow" hidden>
+        <label><span>@Play Animate model and theme effects</span><input id="themeMotion" type="checkbox" role="switch" /></label>
+        <label><span>@Snowflake Falling snow</span><input id="festiveToggle" type="checkbox" role="switch" /></label>
+        <div id="treeLightOptions">
+          <label><span>@Lightbulb Lights on conifers</span><input id="treeLightToggle" type="checkbox" role="switch" /></label>
+          <div class="segment" role="group" aria-label="Light colour">
+            <button type="button" data-lights="warm">Warm white</button>
+            <button type="button" data-lights="colour">Multicolour</button>
+          </div>
+          <label><span>@Sparkles Twinkle</span><input id="twinkleToggle" type="checkbox" role="switch" /></label>
+          <small>Shown in the viewport only. Exports never include them.</small>
+        </div>
+      </div>
+    </div>
+    <dialog id="preferences" aria-labelledby="preferencesTitle">
+      <form id="preferencesForm">
+        <div class="preferencesHead">
+          <h2 id="preferencesTitle">@Settings Settings</h2>
+          <button id="cancelPreferences" type="button" aria-label="Close settings">@X</button>
+        </div>
+        <div class="preferencesBody">
+          <div class="inspectorHeading"><h3>Workspace</h3></div>
+          <div class="languageSetting">
+            <label for="studioLanguage">@Globe Language</label>
+            <select id="studioLanguage" aria-label="Language">
+              <option value="auto">Automatic</option>
+              <optgroup label="Language">
+                <option value="en-US" translate="no" lang="en">English</option>
+                <option value="es-ES" translate="no" lang="es">Español</option>
+                <option value="zh-CN" translate="no" lang="zh-CN">简体中文</option>
+                <option value="ja-JP" translate="no" lang="ja">日本語</option>
+                <option value="de-DE" translate="no" lang="de">Deutsch</option>
+                <option value="pt-BR" translate="no" lang="pt-BR">Português (Brasil)</option>
+                <option value="fr-FR" translate="no" lang="fr">Français</option>
+                <option value="ko-KR" translate="no" lang="ko">한국어</option>
+                <option value="it-IT" translate="no" lang="it">Italiano</option>
+                <option value="pl-PL" translate="no" lang="pl">Polski</option>
+                <option value="fil-PH" translate="no" lang="fil">Filipino (Tagalog)</option>
+                <option value="hi-IN" translate="no" lang="hi">हिन्दी</option>
+                <option value="id-ID" translate="no" lang="id">Bahasa Indonesia</option>
+                <option value="vi-VN" translate="no" lang="vi">Tiếng Việt</option>
+                <option value="bn-IN" translate="no" lang="bn">বাংলা</option>
+                <option value="ru-RU" translate="no" lang="ru">Русский</option>
+                <option value="uk-UA" translate="no" lang="uk">Українська</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="inspectorHeading"><h3>Default leaf opacity</h3></div>
+          <div class="opacitySettings" role="group" aria-label="Foliage settings">
+            <div class="row">
+              <label id="pineLabel" for="pineOpacity">Pines</label>
+              <output id="pineMode" for="pineOpacity"></output>
+              <input id="pineRange" type="range" min="0" max="100" aria-labelledby="pineLabel" />
+              <div><input id="pineOpacity" type="number" min="0" max="100" required inputmode="numeric" /><code>%</code></div>
+            </div>
+            <div class="row">
+              <label id="treeLabel" for="treeOpacity">Other trees</label>
+              <output id="treeMode" for="treeOpacity"></output>
+              <input id="treeRange" type="range" min="0" max="100" aria-labelledby="treeLabel" />
+              <div><input id="treeOpacity" type="number" min="0" max="100" required inputmode="numeric" /><code>%</code></div>
+            </div>
+          </div>
+          <p>Used when you select or reset a tree. Saved recipes keep their own values.</p>
+          <div class="inspectorHeading"><h3>Game engine exports</h3></div>
+          <label class="cutoutSetting">Always export leaves at 100% (MASK)<input id="forceCutout" type="checkbox" role="switch" /></label>
+          <p>Applies to GLB, glTF and engine plugins. Leaves at 100% use alpha cutout for depth and shadows. Lower values use BLEND in glTF.</p>
+          <label class="cutoutSetting">Unity shader<select id="unityShader"><option value="standard">Standard</option><option value="graph">Shader Graph</option></select></label>
+          <p>Standard works in Built-in, URP and HDRP projects. Shader Graph is for URP and opens in Unity’s graph editor. You can switch each tree in Unity later.</p>
+          <label class="cutoutSetting">PBR textures match<select id="mapLayout"><option value="obj">OBJ</option><option value="gltf">GLB, glTF and FBX</option></select></label>
+          <label class="cutoutSetting">Normal maps<select id="mapNormals"><option value="opengl">OpenGL (+Y)</option><option value="directx">DirectX (−Y)</option></select></label>
+          <p>For Export → PBR textures. Choose the format of the model you use the textures with. Blender and Unity read OpenGL normals, Unreal reads DirectX.</p>
+          <button id="forest" type="button">@Trees Legacy Terrain @ChevronRight</button>
+          <p id="preferencesStatus" role="status">Settings are saved in this browser.</p>
+        </div>
+        <div class="preferencesActions">
+          <button id="restorePreferences" type="button">@RotateCcw Restore defaults</button>
+          <button type="submit" class="primary">@Check Save settings</button>
+        </div>
+      </form>
+    </dialog>
+    <main>
+      <section id="sceneHierarchy" class="scenePanel">
+        <div class="dockTitle"><h2>@GitFork Hierarchy</h2><span id="sceneCount"></span><button data-dock="left" title="Hide hierarchy">@PanelLeftClose</button></div>
+        <label class="dockSearch">@Search <input id="sceneSearch" type="search" placeholder="Search hierarchy" aria-label="Search hierarchy" /></label>
+        <div class="sceneRoot">
+          <button id="sceneRoot" aria-pressed="true" title="Scene settings">@Boxes <span id="sceneTitle">Scene</span></button>
+          <button id="addObject">@Plus Create</button>
+        </div>
+        <div id="objectMenu" popover="auto" role="menu" aria-label="Create object"></div>
+        <button id="sceneGround">@Mountain Terrain</button>
+        <div id="sceneEntities"></div>
+        <div class="split" data-resize="left"></div>
+      </section>
+      <section id="sceneInspector" class="scenePanel">
+        <div class="dockTitle"><h2>@SlidersHorizontal Inspector</h2><button data-dock="right" title="Hide inspector">@PanelRightClose</button></div>
+        <div class="dockScroll">
+          <div id="sceneObject">@Mountain <strong id="sceneName">Terrain</strong></div>
+          <div id="sceneIdentity">
+            <label>Name<input id="sceneTitleEdit" maxlength="100" required /></label>
+            <p id="sceneSummary" class="sceneEmpty"></p>
+          </div>
+          <details id="sceneTransform" open>
+            <summary>@Move Transform</summary>
+            <div id="sceneXYZ"></div>
+            <div class="dockActions">
+              <button id="sceneFrame" title="Frame selection (F)">@Focus Frame</button>
+              <button id="sceneDuplicate" title="Duplicate (Ctrl+D)">@Copy Duplicate</button>
+              <button id="sceneDelete" title="Delete selection">@Trash2</button>
+            </div>
+            <div class="dockActions"><button id="sceneMakePrefab">@Box Save as prefab</button></div>
+          </details>
+          <div id="sceneContext">
+            <details>
+              <summary>@Grid3x3 Terrain dimensions</summary>
+              <label>Chunk width (m)<input id="landSize" type="number" min="16" max="8192" /></label>
+              <label>Samples<select id="landResolution"></select></label>
+              <div class="dockActions"><button id="landResize">Resample terrain</button></div>
+              <label>Chunk centre<select id="landChunk"></select></label>
+              <label>Join edge<select id="landEdge"><option value="1,0">East (+X)</option><option value="-1,0">West (−X)</option><option value="0,-1">North (−Z)</option><option value="0,1">South (+Z)</option></select></label>
+              <div class="dockActions"><button id="landJoin">Join chunk</button><button id="landRemove">Remove chunk</button></div>
+              <p class="sceneEmpty" id="landSummary"></p>
+            </details>
+          </div>
+          <div id="sceneComponents"></div>
+          <details id="rootFit">
+            <summary>@Sprout Root fitting</summary>
+            <label>Live terrain &amp; props<input type="checkbox" id="liveRoots"/></label>
+            <p class="sceneEmpty" id="rootStatus"></p>
+            <div class="dockActions"><button id="rootBake">Bake / refit</button><button id="rootClear">Clear bake</button></div>
+          </details>
+          <details open id="sceneEnvironment">
+            <summary>@Sun Environment</summary>
+            <label>Sun intensity<input id="sceneSun" type="range" min="0" max="6" step=".1" value="2.9"/></label>
+            <label>Sun azimuth<input id="sceneAzimuth" type="range" min="-180" max="180" value="-53"/></label>
+            <label>Sky light<input id="sceneSky" type="range" min="0" max="4" step=".05" value="2.15"/></label>
+            <label>Shadows<input id="sceneShadow" type="checkbox" checked /></label>
+          </details>
+          <details open id="sceneNavigation">
+            <summary>@Camera Scene view</summary>
+            <label>Grid spacing<select id="sceneSpacing"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label>
+            <label>Move snap (m)<input type="number" min=".01" max="100" step=".25" value="1" id="sceneStep"/></label>
+            <label>Rotation (°)<input type="number" min="1" max="180" value="15" id="sceneAngle"/></label>
+          </details>
+        </div>
+        <div class="split" data-resize="right"></div>
+      </section>
+      <div id="sceneAssets" class="scenePanel">
+        <div class="split" data-resize="bottom"></div>
+        <div class="dockTitle"><h2>@FolderOpen Project</h2><span id="scenePath"></span>
+          <select id="sceneFolderPicker" aria-label="Project folder"></select>
+          <button id="sceneImport" aria-label="Import" title="Import self-contained GLB models or TreeGen JSON trees">@FolderOpen <span>Import</span></button>
+          <input hidden id="sceneFiles" type="file" multiple accept=".glb,.json"/>
+          <button id="sceneAddPrefab" aria-label="Add prefab" title="Add selected assets to Prefabs" disabled>@Plus <span>Prefab</span></button>
+          <label class="dockSearch">@Search <input id="sceneAssetSearch" type="search" placeholder="Search folder" aria-label="Search folder" /></label>
+          <button id="sceneFilterToggle" popovertarget="sceneFilters" title="Filter and sort trees" aria-label="Filter and sort trees">@Funnel <span>Filters</span></button>
+          <div id="sceneLibraryViews" role="group" aria-label="Tree library view">
+            <button data-view="grid" title="Grid" aria-label="Grid">@LayoutGrid</button>
+            <button data-view="list" title="List" aria-label="List">@List</button>
+            <button data-view="details" title="Details" aria-label="Details">@TableProperties</button>
+          </div>
+          <input id="sceneZoom" title="Thumbnail size" aria-label="Thumbnail size" type="range" min="68" max="148" value="92"/>
+          <button data-dock="bottom" title="Hide project">@PanelBottom</button>
+        </div>
+        <div id="sceneFilters" popover aria-label="Filter and sort trees">
+          <div><strong>Tree filters</strong><button id="sceneFavourites" aria-label="Show favourites" title="Show favourites">@Star Favourites</button></div>
+          <label>Collection<select id="sceneCategory"></select></label>
+          <label>Variant<select id="sceneVariant"></select></label>
+          <label>Tags<select id="sceneAddTag"></select></label>
+          <label>Sort by<select id="sceneSort"><option value="default">Library order</option></select></label>
+          <div id="sceneTags" class="tagList" aria-label="Active filters"></div>
+        </div>
+        <div id="sceneBrowser">
+          <div id="sceneFolders" aria-label="Asset folders"></div>
+          <div id="sceneResults">
+            <div id="sceneDetailHead" class="assetHead" hidden></div>
+            <div id="scenePrefabs" class="assetList" aria-label="Asset Explorer"></div>
+          </div>
+        </div>
+      </div>
+      <div id="sceneRecipeBar" hidden>
+        <strong>Scene Designer · Tree recipe</strong>
+        <label>Apply to <select id="sceneEditScope"><option value="instance">This instance</option><option value="prefab">Shared prefab</option></select></label>
+        <button id="sceneApplyRecipe" type="button">Apply &amp; return</button>
+        <button id="sceneCancelRecipe" type="button">Cancel</button>
+      </div>
+      <aside id="library">
+        <h2 class="panelBar">@GripVertical Asset library <small id="count" aria-live="polite" aria-atomic="true">…</small></h2>
+        <div class="libraryBody">
+        <button id="describeTree" aria-haspopup="dialog" aria-controls="treePrompt">@Sparkles Describe a tree <small>Local AI</small></button>
+        <div class="librarySearch">
+        <div class="search">
+          @Search<input
+            type="search"
+            id="search"
+            placeholder="Search names or tags…"
+            aria-label="Search assets"
+            aria-controls="trees"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+          <button id="filterToggle" title="Show or hide filters" aria-label="Filters" aria-expanded="true" aria-controls="filters">@Funnel</button>
+        </div>
+        <div id="filters">
+          <label class="picker"
+            ><span>Asset type</span>
+            <select id="plantKind" aria-label="Asset type">
+              <option value="">All assets</option>
+              <option value="tree">Trees</option>
+              <option value="shrub">Bushes &amp; shrubs</option>
+              <option value="grass">Grasses</option>
+              <option value="flower">Wildflowers</option>
+              <option value="fern">Ferns</option>
+              <option value="crop">Crops</option>
+              <option value="rock">Rocks &amp; minerals</option></select
+            >@ChevronDown
+          </label>
+          <label class="picker"
+            ><span>Variant</span>
+            <select id="plantVariant" aria-label="Filter by variant"></select
+            >@ChevronDown
+          </label>
+          <div id="groups">
+            <label class="picker">
+              <select id="category" aria-label="Filter by category or collection">
+                <option value="">All categories</option>
+                <optgroup label="Field references">
+                  <option value="studyTaxa">Exact taxon</option>
+                  <option value="studyContext">Other references</option>
+                  <option value="studyGaps">No reference yet</option>
+                </optgroup>
+                <optgroup label="Bushes and shrubs">
+                  <option value="bushes">New bushes · 40</option>
+                  <option value="aussieScrub">Australian scrub · 8</option>
+                  <option value="hedgeGarden">Garden and hedge · 8</option>
+                  <option value="woodlandBushes">Woodland margins · 8</option>
+                  <option value="dryScrub">Arid scrub · 8</option>
+                  <option value="trailing">Dwarf and trailing · 8</option>
+                </optgroup>
+                <optgroup id="treeOptions" label="Tree collections">
+                  <option value="arboretum">All new trees · 295</option>
+                  <option value="specimens">Bark and leaf studies · 24</option>
+                </optgroup>
+                <optgroup id="newOptions" label="New collections">
+                  <option value="expansion">Nature expansion · 72</option>
+                </optgroup>
+                <optgroup id="natureOptions" label="Nature collections">
+                  <option value="nature">All nature collections · 140</option>
+                </optgroup>
+                <optgroup label="Ferns">
+                  <option value="ferns">All ferns · 16</option>
+                  <option value="featherFerns">Feather fronds · 4</option>
+                  <option value="colourFerns">Fans &amp; colour · 4</option>
+                  <option value="dividedFerns">Divided fronds · 4</option>
+                  <option value="bladeFerns">Broad blades · 4</option>
+                </optgroup>
+                <optgroup label="Crops">
+                  <option value="crops">All crops · 32</option>
+                  <option value="grains">Grains · 8</option>
+                  <option value="pulses">Pulses &amp; oilseeds · 8</option>
+                  <option value="fruiting">Fruiting crops · 8</option>
+                  <option value="vegetables">Leaf &amp; root crops · 8</option>
+                </optgroup>
+                <optgroup label="Fruit and vegetables">
+                  <option value="produce">All fruit and vegetables · 40</option>
+                  <option value="fruits">Fruit · 14</option>
+                  <option value="vegetableFruits">Fruiting vegetables · 8</option>
+                  <option value="rootsHeads">Roots, bulbs and heads · 7</option>
+                </optgroup>
+                <optgroup label="Rocks">
+                  <option value="rocks">All rocks · 25</option>
+                  <option value="boulders">Boulders · 8</option>
+                  <option value="stones">Stones · 6</option>
+                  <option value="pebbles">Pebbles · 6</option>
+                  <option value="formations">Formations · 5</option>
+                </optgroup>
+                <optgroup label="Minerals and ores">
+                  <option value="minerals">All minerals · 100</option>
+                  <option value="quartz">Quartz · 16</option>
+                  <option value="geodes">Geodes · 12</option>
+                  <option value="crystals">Crystals · 44</option>
+                  <option value="ores">Ores · 22</option>
+                  <option value="nativeMetals">Native metals · 6</option>
+                </optgroup>
+                <optgroup label="Collections">
+                  <option value="flora">Field collections · 100</option>
+                  <option value="regions">Regional species · 50</option>
+                  <option value="landscapes">Wild landscapes · 24</option>
+                  <option value="understorey">Understorey · 15</option>
+                  <option value="woodlands">Woodlands · 15</option>
+                  <option value="habitats">Habitats · 25</option>
+                  <option value="firstTrees">First 101 trees</option>
+                  <option value="originals">Original trees · 16</option>
+                  <option value="firstShrubs">Original shrubs · 12</option>
+                  <option value="firstGrasses">Original grasses · 8</option>
+                  <option value="firstFlowers">Original wildflowers · 10</option>
+                  <option value="century">Centenary collection</option>
+                  <option value="biomes">Biome collection</option>
+                  <option value="canopy">Canopy collection</option>
+                  <option value="forest">Forest collection</option>
+                  <option value="latest">World collection</option>
+                  <option value="global">Global collection</option>
+                </optgroup>
+                <optgroup label="Field collections" id="fieldOptions">
+                  <option value="michigan">Michigan Natives</option>
+                </optgroup>
+                <optgroup label="Countries" id="countryOptions"></optgroup>
+                <optgroup label="Native range · Kew" id="nativeOptions"></optgroup>
+                <optgroup label="Brazil biomes" id="brazilBiomeOptions"></optgroup>
+                <optgroup label="Ecuador" id="ecuadorOptions"></optgroup>
+                <optgroup label="Madagascar" id="madagascarOptions"></optgroup>
+                <optgroup label="Country additions" id="countryPaletteOptions"></optgroup>
+                <optgroup label="Regional palettes" id="regionOptions">
+                  <option value="colombia-forest">Colombian mountain forest · 3</option>
+                  <option value="colombia-paramo">Colombian páramo · 8</option>
+                  <option value="kutch">Kutch · 13</option>
+                  <option value="southern-chile">Southern Chile · 6</option>
+                </optgroup>
+                <optgroup label="Landscape palettes">
+                  <option value="riverbank">Rocky riverbank</option>
+                  <option value="prairieMix">North American prairie</option>
+                  <option value="heathMix">European heathland</option>
+                  <option value="duneMix">Australian dunes</option>
+                  <option value="savannaMix">African savanna</option>
+                  <option value="montaneMix">Japanese highlands</option>
+                  <option value="floodplainMix">South American floodplain</option>
+                </optgroup>
+                <optgroup label="Tree categories">
+                  <option value="Broadleaf">Broadleaf</option>
+                  <option value="Conifer">Conifer</option>
+                  <option value="Flowering">Flowering</option>
+                  <option value="Fern">Fern</option>
+                  <option value="Palm">Palm</option>
+                </optgroup></select
+              >@ChevronDown
+            </label>
+            <button id="favourites" title="Show favourites" aria-label="Show favourites">@Star</button>
+          </div>
+          <label class="picker"
+            ><select id="addTag" aria-label="Add an asset tag">
+              <option value="">Add tag…</option></select
+            >@ChevronDown</label
+          >
+          <label class="picker"
+            ><select id="sortSpecies" aria-label="Sort assets">
+              <option value="default">Library order</option></select
+            >@ChevronDown</label
+          >
+        </div>
+        <div id="activeTags" class="tagList" aria-label="Active filters"></div>
+        <div id="libraryViews" role="group" aria-label="Library view">
+          <button id="gridView" data-view="grid">@LayoutGrid Grid</button>
+          <button id="listView" data-view="list">@List List</button>
+          <button id="detailView" data-view="details">@TableProperties Details</button>
+        </div>
+        <div id="detailHead" class="assetHead" hidden></div>
+        <div id="trees" class="assetList"></div>
+        </div>
+      </aside>
+      <section id="stage">
+        <div id="viewport"><div id="effectSky" hidden></div></div>
+        <div id="snow" aria-hidden="true"></div>
+        <div id="sceneBar" class="scenePanel">
+          <button data-dock="left" title="Hierarchy">@PanelLeft</button>
+          <strong>@Box Scene</strong>
+          <button id="sceneSpace" title="Switch transform axes">@Globe <span>Global</span></button>
+          <button id="sceneSnap" aria-pressed="false" title="Toggle snapping">@Magnet</button>
+          <button id="sceneGrid" aria-pressed="true" title="Toggle grid">@Grid3x3</button>
+          <button id="sceneAll" title="Frame scene">@Scan</button>
+          <div id="sceneActions"></div>
+          <button data-dock="bottom" title="Project">@PanelBottom</button>
+          <button data-dock="right" title="Inspector">@PanelRight</button>
+          <button id="sceneMax" title="Maximize scene (Shift+Space)">@Maximize</button>
+        </div>
+        <div id="sceneTools" class="scenePanel" role="toolbar" aria-label="Scene tools">
+          <button data-transform="hand" title="Pan (Q)">@Hand</button>
+          <button data-transform="translate" title="Move (W)">@Move</button>
+          <button data-transform="rotate" title="Rotate (E)">@Rotate3d</button>
+          <button data-transform="scale" title="Scale (R)">@Scaling</button>
+          <hr />
+          <button data-mode="shape" aria-label="Shape the land" title="Shape the land (1)">@Mountain</button>
+          <button data-mode="ground" aria-label="Paint the ground" title="Paint the ground (2)">@Paintbrush</button>
+          <button data-mode="grass" aria-label="Paint grass" title="Paint grass (3)">@Sprout</button>
+          <button data-mode="trees" aria-label="Plant trees" title="Plant trees (4)">@Trees</button>
+          <button data-mode="hanging" aria-label="Hanging plants" title="Hanging plants (5)">@Leaf</button>
+        </div>
+        <div id="sceneCompass" class="scenePanel">
+          <span aria-hidden="true"></span>
+          <button title="View along X">X</button><button title="View from above">Y</button><button title="View along Z">Z</button>
+          <button title="Reset perspective">Persp</button>
+        </div>
+        <section id="brushPanel" class="scenePanel" aria-label="Brush" hidden>
+          <div class="brushHead"><strong id="brushTitle">Shape the land</strong><button id="brushClose" aria-label="Close brush" title="Close (Esc)">@X</button></div>
+          <div data-section="shape">
+            <div id="terrainTools" class="brushTools">
+              <button data-brush="raise">@ArrowUp Raise</button><button data-brush="lower">@ArrowDown Lower</button>
+              <button data-brush="smooth">@Waves Smooth</button><button data-brush="flatten">@Minus Flatten</button>
+              <button data-brush="noise">@Mountain Bumps</button><button data-brush="stamp">@Stamp Stamp</button>
+              <button data-brush="thermal">@Hourglass Crumble</button><button data-brush="hydraulic">@CloudRain Rain wear</button>
+            </div>
+          </div>
+          <div data-section="ground">
+            <button data-brush="paint" hidden>Paint</button>
+            <div id="layerSwatches" role="group" aria-label="Ground material"></div>
+            <select id="terrainLayer" hidden aria-label="Ground material"></select>
+          </div>
+          <div data-section="grass">
+            <div class="brushTools"><button data-brush="grass">@Sprout Paint</button><button data-brush="mow">@Eraser Erase</button></div>
+            <div id="grassTools">
+              <label class="brushPick">Kind<select id="grassAsset"></select></label>
+              <label>Thickness<input id="grassDensity" type="range" min=".05" max="60" step="any" value="24"/></label>
+              <label>Height<input id="grassScale" type="range" min=".1" max="4" step=".05" value="1"/></label>
+              <label hidden>Seed<input id="grassSeed" type="number" min="0" max="999999" value="42"/></label>
+            </div>
+          </div>
+          <div data-section="trees" id="planting">
+            <div class="brushTools"><button data-brush="plant">@Trees Plant</button><button data-brush="erase">@Eraser Erase</button></div>
+            <p class="sceneEmpty" id="plantHint">Pick one or more trees in the library below, then make a brush from them.</p>
+            <button id="newBrush" class="brushMain">@Plus Brush from picked trees</button>
+            <label class="brushPick">Brush<select id="brushList"></select></label>
+            <div id="brushEditor" hidden>
+              <div id="brushFields"></div>
+              <details>
+                <summary>More options</summary>
+                <label>Name<input id="brushName" maxlength="80"/></label>
+                <div id="brushWeights"></div>
+                <label>Placement<select id="brushMode"><option value="instance">Instanced</option><option value="normal">Normal · independent</option></select></label>
+                <label>Stroke seed<select id="brushRandom"><option value="random">Random</option><option value="fixed">Repeatable</option></select></label>
+                <label>Seed<input id="brushSeed" type="number" min="0" max="999999" step="1"/></label>
+                <label>Tree variants<input id="brushVariants" type="number" min="0" max="16" step="1"/></label>
+                <p class="sceneEmpty" id="brushHint"></p>
+                <label>Leaf tint A<input id="brushFrom" type="color"/></label>
+                <label>Leaf tint B<input id="brushTo" type="color"/></label>
+                <label>Tint mix (%)<input id="brushMix" type="number" min="0" max="100"/></label>
+                <div id="brushMore"></div>
+                <label>Ground layer<select id="brushLayer"></select></label>
+              </details>
+              <div class="dockActions"><button id="saveBrush">@Save Save</button><button id="deleteBrush" title="Delete brush">@Trash2</button></div>
+            </div>
+          </div>
+          <div data-section="hanging">
+            <div class="brushTools"><button data-brush="hang">@Leaf Paint</button><button data-brush="climb" title="Click the foot of a wall, a trunk or a rock. A vine climbs from there by itself.">@Sprout Climb</button><button data-brush="trim">@Eraser Erase</button></div>
+            <div id="hangingPanel"></div>
+          </div>
+          <div id="brushCommon">
+            <label>Size<input id="terrainRadius" type="range" min="1" max="128" step="any" value="8"/></label>
+            <label>Strength<input id="terrainStrength" type="range" min=".01" max="1" step=".01" value=".75"/></label>
+            <label>Soft edge<input id="terrainFalloff" type="range" min=".05" max="2" step=".05" value="1"/></label>
+            <label hidden>Height (m)<input id="terrainHeight" type="number" min="-4096" max="4096" value="0"/></label>
+            <label hidden>Height image<input id="terrainStamp" type="file" accept="image/png,image/jpeg"/></label>
+          </div>
+          <p class="sceneEmpty" id="grassCount" hidden></p>
+          <p id="terrainHint" hidden>Choose a brush, then drag on the ground.</p>
+        </section>
+        <p id="sceneHint" class="scenePanel" aria-live="polite"></p>
+        <div id="sceneMarquee" hidden></div>
+        <div id="effectDivider" role="slider" aria-label="Original on the left, effects on the right" aria-valuemin="5" aria-valuemax="95" tabindex="0" hidden>
+          <span>@MoveHorizontal</span>
+        </div>
+        <div id="comparison" hidden>
+          <div class="caption" id="pinLabel">A · Pinned<strong></strong><small></small></div>
+          <div class="caption" id="liveLabel">B · Editing<strong></strong><small></small><div id="pickAsset">Select a second asset or edit B</div></div>
+          <div class="pairButtons" role="group" aria-label="Comparison controls">
+            <button id="fitPair" aria-pressed="true">Fit each</button>
+            <button id="trueScale" aria-pressed="false">True scale</button>
+            <button id="repin" title="Replace the pinned asset with the current selection">@Pin Pin B</button>
+            <button id="closeCompare" aria-label="Close comparison" title="Close comparison">@X</button>
+          </div>
+        </div>
+        <div class="top">
+          <button class="mobile" id="showTrees" title="Asset library">@Trees</button
+          ><button id="perspective" aria-label="Camera perspective">@Box <span>Perspective</span> @ChevronDown</button>
+          <select id="viewScale" aria-label="Viewport scale" title="World span across the shorter side at the orbit target">
+            <option value="custom" disabled>Custom</option>
+            <option value="0" selected>Fit</option>
+            <option value="0.15">15 cm</option>
+            <option value="0.75">75 cm</option>
+            <option value="2">2 m</option>
+            <option value="4">4 m</option>
+            <option value="10">10 m</option>
+            <option value="25">25 m</option>
+            <option value="60">60 m</option>
+          </select>
+          <button id="compare" title="Compare assets side by side" aria-label="Compare assets" aria-pressed="false">@ArrowLeftRight <span>Compare</span></button>
+          <div id="effectDock" hidden>
+            <button id="effects" aria-expanded="false" aria-controls="effectMenu" aria-label="Model effects" title="Model effects · preview and sprite export">@Sparkles <span>Effects</span><b hidden></b> @ChevronDown</button>
+            <button id="effectPeek" aria-label="Show original" title="Show original" hidden>@Eye</button>
+          </div>
+          <div id="forestCamera" role="group" aria-label="Forest camera">
+            <button id="flyMode" aria-pressed="false" title="Free flight">Fly</button>
+            <button id="orbitMode" aria-pressed="true" title="Rotate around a target">Orbit</button>
+            <select id="flySpeed" aria-label="Flight speed">
+              <option value="0.1">0.1 m/s</option>
+              <option value="0.5">0.5 m/s</option>
+              <option value="3">3 m/s</option>
+              <option value="12" selected>12 m/s</option>
+              <option value="40">40 m/s</option>
+              <option value="100">100 m/s</option>
+            </select>
+          </div>
+          <button class="mobile" id="showControls" title="Inspector">@SlidersHorizontal</button>
+        </div>
+        <div class="top" id="previewTools" role="group" aria-label="Preview">
+          <button id="trace" title="Path trace" aria-label="Path trace" aria-pressed="false">@Sun <span>Path trace</span></button>
+          <button id="bill" title="Impostor" aria-label="Impostor" aria-pressed="false">@Layers2 <span>Impostor</span></button>
+        </div>
+        <section id="effectMenu" class="popover" aria-label="Model effects" hidden>
+          <div class="effectRow">
+            <strong>Model effects</strong>
+            <button id="effectClear" title="Clear all effects">@RotateCcw Clear</button>
+          </div>
+          <p>Export can bake these effects into sprites and textures.</p>
+          <div id="effectGroups"></div>
+          <div class="effectRow effectActions">
+            <button id="effectMotion">@Pause Pause</button>
+            <button id="effectSplit">@Columns2 Split view</button>
+          </div>
+        </section>
+        <div id="viewMenu" class="popover" hidden></div>
+        <div id="gizmo" role="group" aria-label="View direction"></div>
+        <button id="samples" hidden title="Pause or resume path tracing"></button>
+        <div id="lightPanel" class="popover" hidden>
+          <h3>Studio lighting</h3>
+          <div id="environment">
+            <button class="active" data-env="day">Daylight</button><button data-env="warm">Sunset</button
+            ><button data-env="dark">Dark</button>
+          </div>
+        </div>
+        <div id="flyHelp">Drag to look · WASD to move · Q / E down / up · Shift to boost</div>
+        <div id="flyStick" aria-label="Move camera"><span></span></div>
+        <div id="tools">
+          <button id="frame" title="Frame asset (F)">@Scan</button><i></i>
+          <button id="grid" class="lit" title="Ground grid">@Grid3x3</button>
+          <button id="scaleFigure" title="Human scale (1.80 m)">@PersonStanding</button>
+          <button id="wire" title="Wireframe">@Combine</button>
+          <button id="light" title="Lighting">@Sun</button>
+          <button id="wind" title="Wind preview">@Wind</button>
+          <button id="treeLights" title="Christmas lights (preview only)" aria-label="Christmas lights" hidden>@Lightbulb</button><i></i>
+          <button id="drawBranches" title="Draw branches (B)" aria-label="Draw branches" aria-pressed="false">@PencilLine <span>Draw</span></button>
+          <button id="paintMesh" title="Paint bark and leaves" aria-label="Paint">@Paintbrush <span>Paint</span></button>
+          <button id="rootSite" title="Root site · place props and edit slopes" aria-label="Root site" aria-pressed="false">@Sprout <span>Roots</span></button>
+          <button id="styleGraph" title="Shader graph" aria-label="Shader graph" aria-haspopup="dialog">@GitFork <span>Shader graph</span></button>
+          <button id="spin" title="Turntable">@Rotate3d</button>
+          <button id="full" title="Toggle sidebars (H)">@Maximize</button>
+        </div>
+        <div id="pencilHud" hidden>
+          <button id="pencilGround" title="Draw a tree from the ground">@Sprout <span>Start from ground</span></button>
+          <div id="pencilHint" role="status"></div>
+        </div>
+        <div id="pencilBar" role="group" aria-label="Branch tools" hidden>
+          <button id="pencilDraw" title="Grow a branch (B)" aria-label="Draw mode">@PencilLine <span>Draw</span></button>
+          <button id="pencilShape" title="Reshape drawn strokes (V)" aria-label="Shape mode">@Spline <span>Shape</span></button>
+          <button id="pencilSpray" title="Spray leaves or twigs onto wood (S)" aria-label="Spray mode">@SprayCan <span>Spray brush</span></button>
+          <i></i>
+          <button id="pencilWood" title="Show wood only (X)" aria-label="Show wood only">@EyeOff</button>
+          <button id="pencilFrame" title="Frame tree (F)" aria-label="Frame tree">@Scan</button>
+          <button id="pencilUndo" title="Undo" aria-label="Undo branch edit">@Undo2</button>
+          <button id="pencilRedo" title="Redo" aria-label="Redo branch edit">@Redo2</button>
+          <i></i>
+          <button id="pencilDone" class="primary" title="Finish drawing (Esc)">@Check Done</button>
+        </div>
+        <div id="toast" role="status" hidden></div>
+        <div id="busy" hidden>Generating</div>
+      </section>
+      <aside id="inspector">
+        <h2 class="panelBar">@GripVertical Inspector</h2>
+        <section id="branchEditor" aria-label="Draw branches" hidden>
+          <nav id="pencilTabs" role="tablist" aria-label="Draw branches">
+            <button role="tab" data-tab="picture">@ImagePlus Picture</button>
+            <button role="tab" data-tab="branches">@GitBranch Branches</button>
+            <button role="tab" data-tab="crown">@TreeDeciduous Crown</button>
+            <button role="tab" data-tab="leaves">@Leaf Leaves</button>
+            <button role="tab" data-tab="bark">@Fingerprint Bark</button>
+            <button role="tab" data-tab="pieces">@Copy Pieces</button>
+          </nav>
+          <div class="pencilSection" id="pencilIntro">
+            <h1>Draw branches</h1>
+            <div id="pencilSpecies"></div>
+            <button id="pencilNew">@Sprout Start from ground</button>
+            <button id="pencilAuto" title="Grow side branches and leaves on the trunk you draw" aria-pressed="false" hidden>@TreeDeciduous Automatic crown</button>
+            <p id="pencilGuide"></p>
+            <p id="pencilKeys" hidden>Press G to move the ringed point, then X, Y or Z to follow one axis. Add Shift to leave that axis out. Type a distance in metres if you like.</p>
+          </div>
+          <div class="pencilSection" id="pencilReference" data-tab="picture">
+            <div class="pencilHeading">
+              <strong>Reference image</strong>
+              <button id="referenceAdd">@ImagePlus Add image</button>
+            </div>
+            <input id="referenceFile" type="file" hidden accept="image/png,image/jpeg,image/webp" />
+            <p id="referenceHint">Trace a photo or drawing of a real tree. You can also drop or paste a picture.</p>
+            <div id="referenceTabs" class="referenceRow" role="group" aria-label="Reference image" hidden>
+              <button id="reference-front">Front</button>
+              <button id="reference-side">Side</button>
+            </div>
+            <div id="referenceControls" hidden>
+              <div class="referenceRow">
+                <button id="referenceView" title="Look straight at the picture">@Focus Match view</button>
+                <button id="referenceMove">@Move Move image</button>
+              </div>
+              <p id="referenceMoveHint" hidden>Drag the picture until its trunk stands on the marker. Scroll to resize it.</p>
+              <div class="referenceRow" role="group" aria-label="Reference image">
+                <button id="referenceBehind">Behind tree</button>
+                <button id="referenceAbove">In front</button>
+                <button id="referenceSplit" title="Wood behind the tree and leaves in front of it">By colour</button>
+              </div>
+              <div id="referenceLayers" hidden>
+                <div class="referenceRow" id="referenceShow" role="group" aria-label="Picture layers">
+                  <button data-layer="both">Both layers</button>
+                  <button data-layer="wood">Wood</button>
+                  <button data-layer="leaves">Leaves</button>
+                </div>
+                <label title="Move the line between wood and leaves">Leaf colours<input id="referenceBias" type="range" min="-1" max="1" step="0.05" aria-label="Leaf colours" /><output></output></label>
+              </div>
+              <label>Opacity<input id="referenceOpacity" type="range" min="0.05" max="1" step="0.05" aria-label="Image opacity" /><output></output></label>
+              <label>Height<input id="referenceSize" type="range" min="0.2" max="5" step="0.01" aria-label="Image height" /><output></output></label>
+              <div class="referenceRow referenceTools">
+                <button id="referenceFlat" title="Flat view without perspective, like a photo from far away">@Scan Orthographic</button>
+                <button id="referenceFlip" title="Mirror picture" aria-label="Mirror picture">@FlipVertical2</button>
+                <button id="referenceRemove" title="Remove picture" aria-label="Remove picture">@Trash2</button>
+              </div>
+              <div class="referenceRow">
+                <button id="referenceCompare" title="Show where the tree differs from the picture" aria-pressed="false">@Blend Heat map</button>
+                <button id="referenceColours" title="Give the bark and the leaves the colours of the picture">@Pipette Match colours</button>
+              </div>
+              <div id="compareResult" hidden>
+                <div id="compareParts" class="referenceRow" role="group" aria-label="Match with the picture">
+                  <button data-part="all">Outline <strong></strong></button>
+                  <button data-part="wood">Wood <strong></strong></button>
+                  <button data-part="leaves">Leaves <strong></strong></button>
+                </div>
+                <p id="compareKey"><i class="missing"></i><span>Missing</span><i class="extra"></i><span>Too much</span><i class="same"></i><span>Match</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="pencilSection" id="stencilPanel" data-tab="crown">
+            <div class="pencilHeading"><strong>Crown shape</strong><button id="pencilRegrow" title="Grow another crown in this shape">@Shuffle Vary</button></div>
+            <div id="stencilShapes" role="group" aria-label="Crown shape"></div>
+            <div id="stencilControls" hidden>
+              <div id="stencilFields"></div>
+              <div id="stencilLeaves" class="referenceRow" role="group" aria-label="Foliage">
+                <button data-foliage="1">With leaves</button>
+                <button data-foliage="0">Branches only</button>
+              </div>
+            </div>
+          </div>
+          <div class="pencilSection" id="sprayPanel" data-tab="leaves" hidden>
+            <div class="pencilHeading"><strong>Spray brush</strong><button id="pencilUnspray">@Trash2 Remove all</button></div>
+            <div id="sprayKinds" role="group" aria-label="Spray brush">
+              <button data-spray="leaves">Leaves</button>
+              <button data-spray="twigs">Bare twigs</button>
+              <button data-spray="erase">Erase</button>
+            </div>
+            <div id="sprayFields"></div>
+          </div>
+          <div class="pencilSection" id="leafOne" data-tab="leaves">
+            <div class="pencilHeading"><strong id="leafOneName"></strong></div>
+            <div id="leafOneFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" id="leafAll" data-tab="leaves">
+            <div class="pencilHeading"><strong>All leaves</strong></div>
+            <div id="leafFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" data-tab="bark">
+            <div class="pencilHeading"><strong>Bark</strong></div>
+            <div id="barkFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" data-tab="bark">
+            <div class="pencilHeading"><strong>Trunk form</strong></div>
+            <div id="trunkFormFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" data-tab="bark">
+            <div class="pencilHeading"><strong id="barkFootName">Foot of the trunk</strong></div>
+            <div id="barkFootFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" data-tab="bark">
+            <div class="pencilHeading"><strong id="barkPatchName">Patches</strong></div>
+            <div id="barkPatchFields" class="lookFields"></div>
+          </div>
+          <div class="pencilSection" data-tab="pieces">
+            <div class="pencilHeading"><strong id="pieceFrom"></strong></div>
+            <p id="pieceHelp">Pick a branch with Shape first. Then save it here with everything that grows on it.</p>
+            <div class="pieceRow">
+              <button id="pieceSave">@GitBranch Save branch</button>
+              <button id="pieceCard" title="Take a picture of this branch from where you look now, and use it as a flat card">@Layers2 Make card</button>
+              <button id="pieceClose" title="Zoom in on this branch">@Maximize Close-up</button>
+            </div>
+          </div>
+          <div class="pencilSection" data-tab="pieces">
+            <div class="pencilHeading"><strong>Saved pieces</strong></div>
+            <p id="pieceEmpty">Saved branches and cards stay in this browser. Use them on any tree.</p>
+            <div id="pieceList"></div>
+            <div id="piecePlace" hidden>
+              <p>Click wood to place it. Drag to aim, scroll while dragging to turn it. Esc stops.</p>
+              <div id="pieceFields">
+                <label>Size <input id="piece-size" type="range" min="0.2" max="4" step="0.05" aria-label="Piece size"><output></output></label>
+                <label>Turn <input id="piece-turn" type="range" min="-180" max="180" step="5" aria-label="Piece turn"><output></output></label>
+              </div>
+              <div class="pieceRow">
+                <button id="piece-flip" aria-pressed="false">@FlipHorizontal2 Mirror</button>
+                <button id="piece-vary" aria-pressed="true" title="Turn and size every copy a little differently">@Shuffle Vary</button>
+              </div>
+              <button id="pieceEverywhere" title="Use this card for every twig of the tree">@TreeDeciduous Use on every twig</button>
+              <div class="pieceRow">
+                <input id="pieceName" type="text" maxlength="40" aria-label="Piece name">
+                <button id="pieceDelete">Delete</button>
+              </div>
+            </div>
+          </div>
+          <div class="pencilSection" id="pencilBrush" data-tab="branches">
+            <div class="pencilHeading"><strong>Next stroke</strong><span id="pencilUnits"></span></div>
+            <div id="pencilPresets" role="group" aria-label="Branch brush">
+              <button data-brush="leafy">@TreeDeciduous Leafy</button>
+              <button data-brush="twig">@GitBranch Twig</button>
+              <button data-brush="bare">@Spline Bare</button>
+            </div>
+          </div>
+          <div class="pencilSection" id="pencilStart" data-tab="branches">
+            <div class="pencilHeading"><strong>Start new branches on</strong></div>
+            <div id="pencilHosts" role="group" aria-label="Start new branches on">
+              <button data-host="near" title="Start on the wood closest to you">Nearest wood</button>
+              <button data-host="trunk" title="Start on the trunk, also behind other limbs">Trunk</button>
+            </div>
+          </div>
+          <div class="pencilSection" id="pencilSymmetry" data-tab="branches">
+            <div class="pencilHeading"><strong>Symmetry</strong></div>
+            <div id="pencilModes" role="group" aria-label="Symmetry">
+              <button data-mode="off" title="Draw single branches">Off</button>
+              <button data-mode="mirror" title="Repeat each new branch on the other side of its stem">Mirror</button>
+              <button data-mode="fan" title="Repeat each new branch around its stem">Fan out</button>
+            </div>
+            <div id="pencilSpread" hidden>
+              <label>Branches<input id="pencilCopies" type="range" min="2" max="12" step="1" aria-label="Branches in the fan"><output></output></label>
+              <label>Spread<input id="pencilAngle" type="range" min="20" max="360" step="5" aria-label="Spread of the fan"><output></output></label>
+            </div>
+          </div>
+          <div id="pencilDetail" class="pencilSection" data-tab="branches">
+            <div class="pencilHeading">
+              <strong id="pencilSelected">Brush settings</strong>
+              <button id="pencilDeselect">@Plus New stroke</button>
+            </div>
+            <button id="pencilPoints" title="Edit the control points of this branch (P)" aria-pressed="false">@Spline Edit points</button>
+            <div id="pencilPoint" hidden>
+              <div class="pencilHeading"><strong id="pencilPointName"></strong><span id="pencilPointCount"></span></div>
+              <div id="pencilKinds" role="group" aria-label="Curve at this point">
+                <button data-kind="auto" title="The curve sets the handles">Automatic</button>
+                <button data-kind="smooth" title="Both handles stay on one line">Smooth</button>
+                <button data-kind="free" title="Each handle turns on its own">Corner</button>
+              </div>
+              <div id="pencilPointActions">
+                <button id="pencilAddPoint" title="Add a point next to this one">@Plus Add point</button>
+                <button id="pencilLockPoint" title="Keep this point in place (L)" aria-pressed="false">@LockOpen Lock</button>
+                <button id="pencilRemovePoint" title="Remove this point (Delete)" aria-label="Remove point">@Trash2</button>
+              </div>
+            </div>
+            <div id="pencilFields"></div>
+            <button id="pencilCrown">@TreeDeciduous Grow crown</button>
+            <div id="pencilActions">
+              <button id="pencilMirror" title="Copy this branch to the other side of its stem">@FlipHorizontal2 Mirror</button>
+              <button id="pencilWhorl" title="Copy this branch around its stem with the number and spread under Symmetry">@Rotate3d Fan out</button>
+              <button id="pencilCut" title="Cut this branch and its children (Delete)" aria-label="Cut branch">@Trash2</button>
+              <button id="pencilVary" title="Regrow the side shoots">@Shuffle Vary</button>
+              <button id="pencilUnlink" title="Edit the copies of this branch on their own">@Unlink Unlink</button>
+            </div>
+          </div>
+          <div class="pencilSection" id="pencilTree" data-tab="branches">
+            <div class="pencilHeading"><strong>Drawn branches</strong><span id="pencilCount"></span></div>
+            <div id="pencilList"></div>
+          </div>
+        </section>
+        <div id="forestPanel">
+          <div class="forestIntro">
+            <h1>Forest generator</h1>
+            <p id="forestInfo" aria-live="polite"></p>
+            <div class="forestViews">
+              <button data-forest-view="canopy">Canopy</button>
+              <button data-forest-view="trail">Trail</button>
+              <button data-forest-view="overview">Overview</button>
+            </div>
+          </div>
+          <div class="forestSetup">
+            <label for="forestSeed">Forest seed</label>
+            <div class="forestSeed">
+              <input id="forestSeed" type="number" step="1" min="0" max="999999" />
+              <button id="related" title="Keep the layout and vary individual assets">Similar</button>
+              <button id="newLayout" class="primary" title="Start a new seed family">
+                @Shuffle New layout
+              </button>
+            </div>
+          </div>
+          <div id="forestFields"></div>
+          <div class="speciesMix">
+            <h3>Species mix</h3>
+            <p>Filter the library by tag or start with a habitat.</p>
+            <div class="tagList">
+              <button data-biome="boreal">Boreal</button>
+              <button data-biome="temperate">Temperate</button>
+              <button data-biome="tropical">Tropical</button>
+              <button data-biome="">All</button>
+            </div>
+            <div id="mix"></div>
+          </div>
+        </div>
+        <div id="identity">
+          <div>
+            <h1 id="name">English Oak</h1>
+            <div id="latin" translate="no">Quercus robur</div>
+          </div>
+          <button id="star" title="Favourite this asset">@Star</button>
+        </div>
+        <div class="tagList" id="specimenTags" aria-label="Species tags"></div>
+        <nav>
+          <button id="shapeTab">@SlidersHorizontal Shape</button
+          ><button id="matTab">@SwatchBook Material</button><button id="sceneTab">@Sun Scene</button
+          ><button id="impTab">@Layers2 LODs</button>
+        </nav>
+        <div id="scroll">
+          <div id="seedRow">
+            <div class="seed">
+              @Hash<input
+                id="seed"
+                aria-label="Random seed"
+                type="number"
+                min="0"
+                max="999999"
+                step="1"
+              />
+            </div>
+            <button id="shuffle" title="Randomise seed">@Shuffle Randomise</button>
+          </div>
+          <div id="panel"></div>
+        </div>
+        <div id="resetbar">
+          <button id="reset" title="Reset to preset">@RotateCcw Reset to preset</button>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <b></b><strong id="status">Preparing</strong><i></i>
+      <div id="stats"></div>
+      <span id="timing"></span><i></i><span id="release">vTREEGEN_VERSION_TOKEN · r187</span>
+      <button id="projectMenu" aria-label="Projects and recovery" title="Recent projects and sharing">@Clock3 <span>Projects</span></button>
+    </footer>
+    <dialog id="treePrompt" aria-labelledby="treePromptTitle">
+      <div>
+        <h2 id="treePromptTitle">@Sparkles Describe a tree</h2>
+        <button id="closeTreePrompt" aria-label="Close tree description">@X</button>
+      </div>
+      <p id="treePromptHelp">Describe one tree in English. Mix the shape, bark and leaves of different trees. The model runs in this browser.</p>
+      <form id="treePromptForm">
+        <textarea id="treeDescription" aria-label="Tree description" aria-describedby="treePromptHelp" rows="3" maxlength="300" placeholder="A 12 m oak with silver birch bark and Japanese maple leaves" autofocus required></textarea>
+        <div id="treeExamples">
+          <button type="button" data-example="A 12 m English Oak with Silver Birch bark and Japanese Maple leaves, seed 42">Maple hybrid</button>
+          <button type="button" data-example="An ancient oak with twisted branches, a wide crown and exposed roots">Ancient oak</button>
+          <button type="button" data-example="A tall Scots Pine with snow on the branches, a narrow crown and cones">Snowy pine</button>
+        </div>
+        <div id="treeInterpretation" role="status" aria-atomic="true"></div>
+        <div class="promptActions">
+          <button type="button" id="cancelTreePrompt">Cancel</button>
+          <button class="primary" id="generateTree" disabled>@TreeDeciduous Generate tree</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="projects" aria-labelledby="projectsHeading">
+      <div><h2 id="projectsHeading">Projects</h2><button id="closeProjects" aria-label="Close projects">@X</button></div>
+      <p id="projectTitle"></p>
+      <div class="projectActions">
+        <button id="openProject">@FolderOpen Open</button><button id="saveProject">@Save Save JSON</button>
+        <button id="shareProject">Copy link</button>
+      </div>
+      <input id="projectLink" readonly hidden aria-label="Shareable project link" />
+      <h3>Recent designs</h3>
+      <p id="localNote"></p>
+      <div id="recents"></div>
+      <div id="studioExtras"><button id="projectGrass">@Leaf Grass tiles</button><button id="projectTools">@Waypoints WebMCP</button></div>
+      <div class="help"><a href="https://samg-coder.github.io/ProcThreeTree/docs/" target="_blank" rel="noopener">Tutorials &amp; downloads</a>TreeGen Studio vTREEGEN_VERSION_TOKEN</div>
+    </dialog>
+    <dialog id="browserTools" aria-labelledby="toolTitle">
+      <div class="row"><h2 id="toolTitle">@Waypoints WebMCP tools</h2><button id="closeTools" aria-label="Close WebMCP tools">@X</button></div>
+      <label class="toolStatus"><input type="checkbox" id="webmcp" disabled />Enable WebMCP <small id="webmcpStatus" role="status"></small></label>
+      <p>Compatible browser agents can work in this tab. Ask one to find a coastal bush, grow it with seed 42 and preview wind. You choose when to download an export.</p>
+      <p id="localTools"></p>
+      <input type="search" id="toolFilter" aria-label="Find a tool" placeholder="Find a tool or parameter…" />
+      <div id="toolList"></div>
+      <a href="https://samg-coder.github.io/ProcThreeTree/docs/reference/webmcp.html" target="_blank" rel="noopener">Integration guide</a>
+    </dialog>
+    <dialog id="rigDialog" aria-labelledby="rigTitle">
+      <div>
+        <h2 id="rigTitle">@Waypoints Skeletal mesh <span id="rigName"></span></h2>
+        <button id="rigClose" aria-label="Close skeletal mesh export">@X</button>
+      </div>
+      <div class="rigLayout">
+        <div class="rigPreview">
+          <div class="rigBar">
+            <select id="rigCount" aria-label="Preview instances">
+              <option value="1">1 instance</option>
+              <option value="3">3 instances</option>
+              <option value="9">9 instances</option>
+            </select>
+            <button id="rigBones" aria-pressed="true">@GitFork Bones</button>
+            <button id="rigPush" title="Push the centre plant">@MoveHorizontal Push</button>
+            <button id="rigPause" aria-label="Pause motion">@Pause</button>
+          </div>
+          <div id="rigView" aria-label="Interactive skeletal preview" aria-describedby="rigHelp"></div>
+          <div id="rigStats" aria-live="polite"></div>
+          <div id="rigHelp">Drag a branch to bend it. Drag the background to orbit.</div>
+        </div>
+        <div class="rigOptions">
+          <label>Mesh detail
+            <select id="rigDetail">
+              <option value="full">Full</option>
+              <option value="game">Game</option>
+              <option value="mobile">Mobile</option>
+            </select>
+          </label>
+          <label id="rigBudgetRow">Bone budget
+            <select id="rigBudget">
+              <option>16</option>
+              <option>32</option>
+              <option selected>64</option>
+              <option>128</option>
+              <option>256</option>
+            </select>
+          </label>
+          <div id="rigStem" hidden>Skeleton <span>6 bones · stem</span></div>
+          <h3>@Wind Wind and contact</h3>
+          <label>Strength<input id="rigStrength" type="range" min="0" max="200" value="70" /><output for="rigStrength"></output></label>
+          <label>Speed<input id="rigSpeed" type="range" min="0.1" max="4" step="0.1" value="1" /><output for="rigSpeed"></output></label>
+          <label>Direction<input id="rigDirection" type="range" min="0" max="360" step="5" value="0" /><output for="rigDirection"></output></label>
+          <label title="Contact radius as a percentage of plant height">Push radius<input id="rigRadius" type="range" min="5" max="70" value="28" /><output for="rigRadius"></output></label>
+          <div class="rigFile">
+            <label>File format<select id="rigFormat"><option value="glb">GLB</option><option value="gltf">glTF</option><option value="fbx">FBX</option></select></label>
+            <label><input id="rigClip" type="checkbox" checked />Include wind loop <span id="rigDuration"></span></label>
+            <p>Exports one skinned model. Instance placement and contact stay in the preview.</p>
+            <div id="rigError" role="alert" hidden></div>
+            <button class="primary" id="rigDownload">@Download <span>Download GLB</span></button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="robloxDialog" aria-labelledby="robloxTitle">
+      <div>
+        <h2 id="robloxTitle">@Boxes Export to Roblox Studio</h2>
+        <button id="robloxClose" aria-label="Close Roblox export">@X</button>
+      </div>
+      <div class="rbxLayout">
+        <div class="rbxVisual">
+          <strong id="robloxName"></strong>
+          <div id="robloxView" role="img" aria-label="Rotatable model preview" title="Drag to rotate. Scroll or pinch to zoom."></div>
+          <div id="robloxStats" aria-live="polite"></div>
+        </div>
+        <div class="rbxOptions">
+          <div class="rbxFormats" role="group" aria-label="Roblox format">
+            <button id="robloxGlb" aria-pressed="true">@Box Textured mesh <small>GLB</small></button>
+            <button id="robloxXml" aria-pressed="false">@Boxes Editable blocks <small>RBXMX</small></button>
+          </div>
+          <label id="robloxMeshRow">Mesh detail
+            <select id="robloxDetail">
+              <option value="full">Full</option>
+              <option value="game">Game</option>
+              <option value="mobile">Mobile</option>
+            </select>
+          </label>
+          <label id="robloxBlockRow" hidden>Block detail
+            <select id="robloxGrid">
+              <option value="12">Coarse · 12</option>
+              <option value="18">Medium · 18</option>
+              <option value="24" selected>Fine · 24</option>
+              <option value="32">Finer · 32</option>
+              <option value="40">Finest · 40</option>
+            </select>
+          </label>
+          <label>Scale
+            <select id="robloxScale">
+              <option value="0.25">25%</option><option value="0.5">50%</option>
+              <option value="1" selected>100% · True size</option>
+              <option value="2">200%</option><option value="4">400%</option>
+            </select>
+          </label>
+          <label id="robloxCollisionRow" hidden>Block collisions<input id="robloxCollision" type="checkbox" /></label>
+          <div id="robloxMeshHelp" class="rbxHelp">
+            <p>Includes textures and vertex colours. Each MeshPart has up to 20,000 triangles.</p>
+            <p>Use <b>File → Import</b>. Set units to <b>Studs</b>, enable <b>Anchored</b> and leave <b>Merge Meshes</b> off.</p>
+          </div>
+          <div id="robloxBlockHelp" class="rbxHelp" hidden>
+            <p>Builds a blocky version from anchored, coloured parts. No scripts or uploads required.</p>
+            <p>Right-click <b>Workspace</b> in Studio, then choose <b>Insert → Import Roblox Model</b>.</p>
+          </div>
+          <div id="robloxError" role="alert" hidden></div>
+          <button class="primary" id="robloxDownload">@Download <span>Download GLB</span></button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="zoom">
+      <div>
+        <h2 id="mapName">Texture</h2>
+        <button id="closeZoom" title="Close">@X</button>
+      </div>
+      <div id="mapView"></div>
+      <button class="primary" id="mapDownload">@Download Download PNG</button>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
